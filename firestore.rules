@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidBookmark(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.infoHash is string && data.infoHash.size() >= 1 && data.infoHash.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+             data.magnetUri is string && data.magnetUri.size() >= 1 && data.magnetUri.size() <= 4000 &&
+             (!('torrentUrl' in data) || (data.torrentUrl is string && data.torrentUrl.size() <= 1000)) &&
+             data.sizeBytes is int && data.sizeBytes >= 0 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.sourceName is string && data.sourceName.size() >= 1 && data.sourceName.size() <= 100 &&
+             data.tag is string && data.tag.size() >= 1 && data.tag.size() <= 50 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+             data.fileCount is int && data.fileCount >= 0 &&
+             data.trackers is list && data.trackers.size() <= 30 &&
+             (data.trackers.size() == 0 || data.trackers[0] is string);
+    }
+
+    function isValidFeed(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.url is string && data.url.size() >= 1 && data.url.size() <= 1000 &&
+             data.feedType is string && (data.feedType == 'RSS' || data.feedType == 'TORZNAB') &&
+             data.enabled is bool;
+    }
+
+    match /users/{userId}/bookmarks/{bookmarkId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(bookmarkId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(bookmarkId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'infoHash', 'title', 'magnetUri', 'sizeBytes',
+                         'category', 'sourceName', 'tag', 'fileCount', 'trackers',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'infoHash', 'title', 'magnetUri', 'torrentUrl',
+                         'sizeBytes', 'category', 'sourceName', 'tag', 'notes',
+                         'fileCount', 'trackers', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidBookmark(incoming());
+
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(bookmarkId) &&
+                       isValidBookmark(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().infoHash == existing().infoHash &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'magnetUri', 'torrentUrl', 'sizeBytes',
+                         'category', 'sourceName', 'tag', 'notes',
+                         'fileCount', 'trackers', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(bookmarkId);
+    }
+
+    match /users/{userId}/feeds/{feedId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(feedId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(feedId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'url', 'feedType', 'enabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'url', 'feedType', 'enabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidFeed(incoming());
+
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(feedId) &&
+                       isValidFeed(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'url', 'feedType', 'enabled', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(feedId);
+    }
+  }
+}

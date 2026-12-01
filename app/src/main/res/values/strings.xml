@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">AniPulse</string>
+    <string name="app_subtitle">動漫 BT 資源中樞</string>
+    <string name="nav_explore">番劇探索</string>
+    <string name="nav_feeds">動漫訂閱</string>
+    <string name="nav_parser">種子解析</string>
+    <string name="nav_library">追番庫</string>
+    <string name="explore_search_hint">搜尋番劇名稱、字幕組、OST 或動畫典藏…</string>
+    <string name="feeds_add_title">新增動漫 RSS / Torznab 訂閱源</string>
+    <string name="parser_magnet_hint">貼上動漫 magnet:?xt=urn:btih:... 磁力連結</string>
+    <string name="parser_pick_torrent">選取本機動漫 .torrent 種子檔</string>
+    <string name="action_copy_magnet">複製磁力連結</string>
+    <string name="action_open_external">外部下載器開啟</string>
+    <string name="action_save_bookmark">加入追番庫</string>
+    <string name="action_remove_bookmark">移出追番庫</string>
+    <string name="action_share">分享</string>
+    <string name="auth_sign_in_google">使用 Google 帳號登入並同步</string>
+    <string name="auth_sign_out">登出雲端帳號</string>
+    <string name="sync_now">立即雙向同步</string>
+    <string name="no_bt_client_title">未偵測到外部 BT 下載器</string>
+    <string name="no_bt_client_body">此裝置尚未安裝支援 magnet: 協定的 BitTorrent 用戶端。您可以先複製磁力連結或透過系統分享傳送至其他工具。</string>
+</resources>

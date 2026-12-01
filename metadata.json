@@ -1,0 +1,6 @@
+{
+  "name": "AniPulse",
+  "description": "動漫 BT 資源搜尋與管理 App：整合每日新番放送表、動漫資源索引、Nyaa/Mikan/Torznab 訂閱聚合、字幕組規格標籤解析、.torrent 種子解析與 Google 雲端追番庫同步。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "CloudBookmark": {
+      "title": "CloudBookmark",
+      "description": "A user-saved BitTorrent or magnet resource synchronized to Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "infoHash": { "type": "string", "description": "Normalized BitTorrent info hash." },
+        "title": { "type": "string", "description": "Display title of the resource." },
+        "magnetUri": { "type": "string", "description": "Full magnet URI." },
+        "torrentUrl": { "type": "string", "description": "Optional direct .torrent download URL." },
+        "sizeBytes": { "type": "integer", "description": "Total payload size in bytes." },
+        "category": { "type": "string", "description": "Resource category." },
+        "sourceName": { "type": "string", "description": "Origin source label." },
+        "tag": { "type": "string", "description": "User-assigned organization tag." },
+        "notes": { "type": "string", "description": "Optional user notes." },
+        "fileCount": { "type": "integer", "description": "Number of files in the torrent." },
+        "trackers": { "type": "array", "description": "List of tracker announce URLs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server last-modified timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "infoHash",
+        "title",
+        "magnetUri",
+        "sizeBytes",
+        "category",
+        "sourceName",
+        "tag",
+        "fileCount",
+        "trackers",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudFeed": {
+      "title": "CloudFeed",
+      "description": "A user-configured RSS or Torznab subscription feed synchronized to Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "name": { "type": "string", "description": "Display name for the feed." },
+        "url": { "type": "string", "description": "Feed endpoint URL." },
+        "feedType": { "type": "string", "enum": ["RSS", "TORZNAB"], "description": "Protocol type." },
+        "enabled": { "type": "boolean", "description": "Whether the feed is active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server last-modified timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "name",
+        "url",
+        "feedType",
+        "enabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/CloudBookmark" },
+      "description": "User-owned saved magnet/torrent bookmarks."
+    },
+    "/users/{userId}/feeds/{feedId}": {
+      "schema": { "$ref": "#/entities/CloudFeed" },
+      "description": "User-owned RSS/Torznab feed subscriptions."
+    }
+  }
+}
