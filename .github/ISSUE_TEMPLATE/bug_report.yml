@@ -1,0 +1,42 @@
+name: Bug 回報
+description: 回報 AniPulse 的錯誤或異常行為
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "請先搜尋既有 Issues。請勿貼上密碼、Token、私人訂閱網址或個人資料。"
+  - type: input
+    id: version
+    attributes:
+      label: App 版本或 Commit
+      placeholder: "例如：main @ commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android 版本與裝置
+      placeholder: "例如：Android 14 / Pixel 7"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 重現步驟
+      description: 請提供可以重現問題的步驟。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 預期結果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 實際結果與錯誤日誌
+      description: 請先移除憑證、Token、私人網址及個人資料。
+    validations:
+      required: true
